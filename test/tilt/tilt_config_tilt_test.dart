@@ -1,9 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 import 'package:flutter_tilt/src/internal/tilt_state.dart';
+
+import '../shared_widgets/test_wrapper.dart';
 import 'shared_widgets/tilt_widget.dart';
 
 void main() {
@@ -130,7 +132,7 @@ void main() {
     testWidgets('direction all', (WidgetTester tester) async {
       TiltDataModel? tiltDataTest;
       GesturesType? gesturesTypeTest;
-      final tiltConfigTest = const TiltConfig(
+      const tiltConfigTest = TiltConfig(
         direction: <TiltDirection>[
           TiltDirection.none,
           TiltDirection.top,
@@ -178,7 +180,7 @@ void main() {
     testWidgets('direction part', (WidgetTester tester) async {
       TiltDataModel? tiltDataTest;
       GesturesType? gesturesTypeTest;
-      final tiltConfigTest = const TiltConfig(
+      const tiltConfigTest = TiltConfig(
         direction: <TiltDirection>[TiltDirection.top, TiltDirection.left],
       );
       final tiltDataExpect = tiltDataTestCalculate(
@@ -383,33 +385,31 @@ void main() {
 
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ListView(
-              controller: scrollController,
-              children: <Widget>[
-                Tilt(
-                  key: const Key('tilt_widget'),
-                  tiltConfig: const TiltConfig(enableGestureTouch: false),
-                  onGestureMove: (
-                    TiltDataModel tiltData,
-                    GesturesType gesturesType,
-                  ) {
-                    tiltDataTest = tiltData;
-                    gesturesTypeTest = gesturesType;
-                  },
-                  child: const TiltBaseContainer(
-                    child: SizedBox(
-                      width: 100,
-                      height: 100,
-                      child: Text('Tilt'),
-                    ),
+        TestWrapper(
+          child: ListView(
+            controller: scrollController,
+            children: <Widget>[
+              Tilt(
+                key: const Key('tilt_widget'),
+                tiltConfig: const TiltConfig(enableGestureTouch: false),
+                onGestureMove: (
+                  TiltDataModel tiltData,
+                  GesturesType gesturesType,
+                ) {
+                  tiltDataTest = tiltData;
+                  gesturesTypeTest = gesturesType;
+                },
+                child: const TiltBaseContainer(
+                  child: SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: Text('Tilt'),
                   ),
                 ),
-                const SizedBox(key: Key('scroll'), height: 100, width: 100),
-                const SizedBox(height: 1000),
-              ],
-            ),
+              ),
+              const SizedBox(key: Key('scroll'), height: 100, width: 100),
+              const SizedBox(height: 1000),
+            ],
           ),
         ),
       );

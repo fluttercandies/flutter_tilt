@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
+
+import '../../shared_widgets/test_wrapper.dart';
 
 void main() {
   group('TiltAnimatedBuilder ::', () {
@@ -10,48 +12,45 @@ void main() {
       Size? reportedSize;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Tilt(
-              tiltConfig: const TiltConfig(initial: initialProgress),
-              child: SizedBox(
-                width: 100,
-                height: 100,
-                child: TiltAnimatedBuilder(
-                  builder: (context, animatedState, child) {
-                    final tiltConfig = animatedState.tiltConfig;
-                    final targetTiltData = animatedState.targetTiltData;
-                    final animatedTiltData = animatedState.animatedTiltData;
-                    final currentGesturesType =
-                        animatedState.currentGesturesType;
+        TestWrapper(
+          child: Tilt(
+            tiltConfig: const TiltConfig(initial: initialProgress),
+            child: SizedBox(
+              width: 100,
+              height: 100,
+              child: TiltAnimatedBuilder(
+                builder: (context, animatedState, child) {
+                  final tiltConfig = animatedState.tiltConfig;
+                  final targetTiltData = animatedState.targetTiltData;
+                  final animatedTiltData = animatedState.animatedTiltData;
+                  final currentGesturesType = animatedState.currentGesturesType;
 
-                    reportedSize = Size(
-                      animatedTiltData.width,
-                      animatedTiltData.height,
-                    );
+                  reportedSize = Size(
+                    animatedTiltData.width,
+                    animatedTiltData.height,
+                  );
 
-                    /// 检查 builder 数据是否可用
-                    expect(tiltConfig, isNotNull);
-                    expect(targetTiltData, isNotNull);
-                    expect(animatedTiltData, isNotNull);
-                    expect(targetTiltData.areaProgress, initialProgress);
-                    expect(animatedTiltData.areaProgress, initialProgress);
-                    expect(currentGesturesType, GesturesType.none);
+                  /// 检查 builder 数据是否可用
+                  expect(tiltConfig, isNotNull);
+                  expect(targetTiltData, isNotNull);
+                  expect(animatedTiltData, isNotNull);
+                  expect(targetTiltData.areaProgress, initialProgress);
+                  expect(animatedTiltData.areaProgress, initialProgress);
+                  expect(currentGesturesType, GesturesType.none);
 
-                    /// 渲染 child
-                    return Column(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'progress: ${animatedTiltData.areaProgress}',
-                          ),
+                  /// 渲染 child
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'progress: ${animatedTiltData.areaProgress}',
                         ),
-                        if (child != null) child,
-                      ],
-                    );
-                  },
-                  child: const Text('static child'),
-                ),
+                      ),
+                      if (child != null) child,
+                    ],
+                  );
+                },
+                child: const Text('static child'),
               ),
             ),
           ),
@@ -79,32 +78,29 @@ void main() {
       final testPointer = TestPointer(1, PointerDeviceKind.mouse);
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: Tilt(
-                key: const Key('tilt_widget'),
-                tiltConfig: const TiltConfig(
-                  enableGestureSensors: false,
-                  enterDuration: Duration(milliseconds: 100),
-                  moveDuration: Duration(milliseconds: 100),
-                  enterToMoveDuration: Duration.zero,
-                ),
-                child: SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: TiltAnimatedBuilder(
-                    builder: (context, animatedState, child) {
-                      final targetTiltData = animatedState.targetTiltData;
-                      final animatedTiltData = animatedState.animatedTiltData;
+        TestWrapper(
+          child: Center(
+            child: Tilt(
+              key: const Key('tilt_widget'),
+              tiltConfig: const TiltConfig(
+                enableGestureSensors: false,
+                enterDuration: Duration(milliseconds: 100),
+                moveDuration: Duration(milliseconds: 100),
+                enterToMoveDuration: Duration.zero,
+              ),
+              child: SizedBox(
+                width: 100,
+                height: 100,
+                child: TiltAnimatedBuilder(
+                  builder: (context, animatedState, child) {
+                    final targetTiltData = animatedState.targetTiltData;
+                    final animatedTiltData = animatedState.animatedTiltData;
 
-                      latestTargetAreaProgress = targetTiltData.areaProgress;
-                      latestAnimatedAreaProgress =
-                          animatedTiltData.areaProgress;
-                      return child ?? const SizedBox();
-                    },
-                    child: const SizedBox.expand(),
-                  ),
+                    latestTargetAreaProgress = targetTiltData.areaProgress;
+                    latestAnimatedAreaProgress = animatedTiltData.areaProgress;
+                    return child ?? const SizedBox();
+                  },
+                  child: const SizedBox.expand(),
                 ),
               ),
             ),
@@ -162,54 +158,52 @@ void main() {
       TiltDataModel? leaveTargetTiltData;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Tilt(
-              key: const Key('tilt_widget'),
-              fps: fps,
-              tiltConfig: const TiltConfig(
-                enterDuration: Duration.zero,
-                // 确保存在动画时常，以便在测试过程中捕获动画状态
-                moveDuration: Duration(milliseconds: 1),
-                enterToMoveDuration: Duration.zero,
-                leaveDuration: Duration.zero,
-              ),
-              onGestureMove: (tiltDataModel, _) {
-                moveCount++;
-                if (moveCount == fps + 1) {
-                  moveTiltData = tiltDataModel;
-                }
-              },
-              onGestureLeave: (tiltDataModel, _) {
-                leaveTiltData = tiltDataModel;
-              },
-              child: TiltAnimatedBuilder(
-                builder: (context, animatedState, child) {
-                  if (animatedState.currentGesturesType != GesturesType.none) {
-                    tiltAnimatedBuildCount++;
+        TestWrapper(
+          child: Tilt(
+            key: const Key('tilt_widget'),
+            fps: fps,
+            tiltConfig: const TiltConfig(
+              enterDuration: Duration.zero,
+              // 确保存在动画时常，以便在测试过程中捕获动画状态
+              moveDuration: Duration(milliseconds: 1),
+              enterToMoveDuration: Duration.zero,
+              leaveDuration: Duration.zero,
+            ),
+            onGestureMove: (tiltDataModel, _) {
+              moveCount++;
+              if (moveCount == fps + 1) {
+                moveTiltData = tiltDataModel;
+              }
+            },
+            onGestureLeave: (tiltDataModel, _) {
+              leaveTiltData = tiltDataModel;
+            },
+            child: TiltAnimatedBuilder(
+              builder: (context, animatedState, child) {
+                if (animatedState.currentGesturesType != GesturesType.none) {
+                  tiltAnimatedBuildCount++;
 
-                    if (animatedState.isCurrentGesturesTypeActive &&
-                        tiltAnimatedBuildCount == fps) {
-                      moveAnimatedTiltData = animatedState.animatedTiltData;
-                      moveTargetTiltData = animatedState.targetTiltData;
-                    }
-                    if (!animatedState.isCurrentGesturesTypeActive) {
-                      leaveAnimatedTiltData = animatedState.animatedTiltData;
-                      leaveTargetTiltData = animatedState.targetTiltData;
-                    }
+                  if (animatedState.isCurrentGesturesTypeActive &&
+                      tiltAnimatedBuildCount == fps) {
+                    moveAnimatedTiltData = animatedState.animatedTiltData;
+                    moveTargetTiltData = animatedState.targetTiltData;
                   }
-                  return child!;
+                  if (!animatedState.isCurrentGesturesTypeActive) {
+                    leaveAnimatedTiltData = animatedState.animatedTiltData;
+                    leaveTargetTiltData = animatedState.targetTiltData;
+                  }
+                }
+                return child!;
+              },
+              child: Builder(
+                builder: (_) {
+                  childBuildCount++;
+                  return const SizedBox(
+                    width: 10,
+                    height: 10,
+                    child: Text('Tilt'),
+                  );
                 },
-                child: Builder(
-                  builder: (_) {
-                    childBuildCount++;
-                    return const SizedBox(
-                      width: 10,
-                      height: 10,
-                      child: Text('Tilt'),
-                    );
-                  },
-                ),
               ),
             ),
           ),

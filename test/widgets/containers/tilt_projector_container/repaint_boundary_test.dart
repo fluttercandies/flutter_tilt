@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 
+import '../../../shared_widgets/test_wrapper.dart';
 import '../../shared_widgets/paint_counter.dart';
 
 void main() {
@@ -14,27 +15,25 @@ void main() {
         final tiltController = TiltController();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: RepaintBoundary(
-                child: PaintCounter(
-                  /// 边界 *外* 的计数器（位于 Tilt 之上）。
-                  onPaint: () => outerPaintCount++,
-                  child: Center(
-                    child: SizedBox(
-                      width: 50,
-                      height: 50,
-                      child: Tilt.projector(
-                        tiltController: tiltController,
-                        tiltConfig: const TiltConfig(
-                          enableGestureSensors: false,
-                          controllerMoveDuration: Duration(milliseconds: 300),
-                        ),
-                        child: PaintCounter(
-                          /// 边界 *内* 的计数器（位于倾斜 Transform 之下）。
-                          onPaint: () => innerPaintCount++,
-                          child: const SizedBox(width: 50, height: 50),
-                        ),
+          TestWrapper(
+            child: RepaintBoundary(
+              child: PaintCounter(
+                /// 边界 *外* 的计数器（位于 Tilt 之上）。
+                onPaint: () => outerPaintCount++,
+                child: Center(
+                  child: SizedBox(
+                    width: 50,
+                    height: 50,
+                    child: Tilt.projector(
+                      tiltController: tiltController,
+                      tiltConfig: const TiltConfig(
+                        enableGestureSensors: false,
+                        controllerMoveDuration: Duration(milliseconds: 300),
+                      ),
+                      child: PaintCounter(
+                        /// 边界 *内* 的计数器（位于倾斜 Transform 之下）。
+                        onPaint: () => innerPaintCount++,
+                        child: const SizedBox(width: 50, height: 50),
                       ),
                     ),
                   ),

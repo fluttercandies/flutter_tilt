@@ -21,7 +21,7 @@ void main() {
     );
 
     test('hashCode', () {
-      final tiltState1 = const TiltState(
+      const tiltState1 = TiltState(
         isInit: true,
         tiltConfig: TiltConfig(
           angle: 10.0,
@@ -33,7 +33,7 @@ void main() {
         isActive: true,
         currentGesturesType: GesturesType.touch,
       );
-      final tiltState2 = const TiltState(
+      const tiltState2 = TiltState(
         isInit: true,
         tiltConfig: TiltConfig(
           angle: 10.0,
