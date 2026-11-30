@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
+
+import '../../shared_widgets/test_wrapper.dart';
 
 class TiltParallaxWidget extends StatelessWidget {
   const TiltParallaxWidget({
@@ -31,32 +33,30 @@ class TiltParallaxWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        key: const Key('tilt_scaffold'),
-        body: SizedBox(
-          width: 30,
-          height: 30,
-          child: Center(
-            child: Tilt(
-              key: const Key('tilt_widget'),
-              disable: disable,
-              fps: fps,
-              tiltConfig: tiltConfig.copyWith(enableGestureSensors: false),
-              onGestureMove: onGestureMove,
-              onGestureLeave: onGestureLeave,
-              child: TiltBaseContainer(
-                childLayout: childLayout,
-                border: border,
-                borderRadius: borderRadius,
-                clipBehavior: clipBehavior,
-                lightConfig: lightConfig,
-                shadowConfig: shadowConfig,
-                child: const SizedBox(
-                  width: 10,
-                  height: 10,
-                  child: Text('Tilt'),
-                ),
+    return TestWrapper(
+      key: const Key('tilt_scaffold'),
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Center(
+          child: Tilt(
+            key: const Key('tilt_widget'),
+            disable: disable,
+            fps: fps,
+            tiltConfig: tiltConfig.copyWith(enableGestureSensors: false),
+            onGestureMove: onGestureMove,
+            onGestureLeave: onGestureLeave,
+            child: TiltBaseContainer(
+              childLayout: childLayout,
+              border: border,
+              borderRadius: borderRadius,
+              clipBehavior: clipBehavior,
+              lightConfig: lightConfig,
+              shadowConfig: shadowConfig,
+              child: const SizedBox(
+                width: 10,
+                height: 10,
+                child: Text('Tilt'),
               ),
             ),
           ),

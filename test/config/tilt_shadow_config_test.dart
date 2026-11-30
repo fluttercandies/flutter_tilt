@@ -89,8 +89,8 @@ void main() {
     });
 
     test('hashCode', () {
-      final shadowConfig = const ShadowBaseConfig();
-      final shadowConfig2 = const ShadowBaseConfig();
+      const shadowConfig = ShadowBaseConfig();
+      const shadowConfig2 = ShadowBaseConfig();
       expect(shadowConfig == shadowConfig2, true);
       expect(shadowConfig, shadowConfig2);
       expect(shadowConfig.hashCode, shadowConfig2.hashCode);
@@ -164,8 +164,8 @@ void main() {
     });
 
     test('hashCode', () {
-      final shadowConfig = const ShadowProjectorConfig();
-      final shadowConfig2 = const ShadowProjectorConfig();
+      const shadowConfig = ShadowProjectorConfig();
+      const shadowConfig2 = ShadowProjectorConfig();
       expect(shadowConfig == shadowConfig2, true);
       expect(shadowConfig, shadowConfig2);
       expect(shadowConfig.hashCode, shadowConfig2.hashCode);

@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
+
+import '../../../shared_widgets/test_wrapper.dart';
 
 void main() {
   group('TiltBaseContainer :: tilt gestures drag ::', () {
@@ -14,25 +16,23 @@ void main() {
 
       /// 回调赋值
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ListView(
-              controller: scrollController,
-              children: const <Widget>[
-                Tilt(
-                  key: Key('tilt_widget'),
-                  child: TiltBaseContainer(
-                    child: SizedBox(
-                      width: 100,
-                      height: 100,
-                      child: Text('Tilt'),
-                    ),
+        TestWrapper(
+          child: ListView(
+            controller: scrollController,
+            children: const <Widget>[
+              Tilt(
+                key: Key('tilt_widget'),
+                child: TiltBaseContainer(
+                  child: SizedBox(
+                    width: 100,
+                    height: 100,
+                    child: Text('Tilt'),
                   ),
                 ),
-                SizedBox(key: Key('scroll'), height: 100, width: 100),
-                SizedBox(height: 1000),
-              ],
-            ),
+              ),
+              SizedBox(key: Key('scroll'), height: 100, width: 100),
+              SizedBox(height: 1000),
+            ],
           ),
         ),
       );

@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
 import 'package:flutter_tilt/src/widgets/containers/tilt_parallax_container.dart';
+
+import '../../shared_widgets/test_wrapper.dart';
 
 class TiltParallaxContainerWidget extends StatelessWidget {
   const TiltParallaxContainerWidget({
@@ -34,71 +36,69 @@ class TiltParallaxContainerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      home: Scaffold(
-        key: const Key('tilt_scaffold'),
-        body: SizedBox(
-          width: 30,
-          height: 30,
-          child: Center(
-            child: Tilt(
-              key: const Key('tilt_widget'),
-              tiltController: tiltController,
-              disable: disable,
-              fps: fps,
-              tiltConfig: tiltConfig.copyWith(enableGestureSensors: false),
-              onGestureMove: onGestureMove,
-              onGestureLeave: onGestureLeave,
-              child: TiltBaseContainer(
-                border: border,
-                borderRadius: borderRadius,
-                clipBehavior: clipBehavior,
-                lightConfig: lightConfig,
-                shadowConfig: shadowConfig,
-                childLayout: childLayout ??
-                    const ChildLayout(
-                      outer: <Widget>[
-                        Positioned(
-                          child: TiltParallaxContainer(
-                            offset: Offset(10, 10),
-                            child: SizedBox(
-                              width: 10,
-                              height: 10,
-                              child: Text('outer'),
-                            ),
+    return TestWrapper(
+      key: const Key('tilt_scaffold'),
+      child: SizedBox(
+        width: 30,
+        height: 30,
+        child: Center(
+          child: Tilt(
+            key: const Key('tilt_widget'),
+            tiltController: tiltController,
+            disable: disable,
+            fps: fps,
+            tiltConfig: tiltConfig.copyWith(enableGestureSensors: false),
+            onGestureMove: onGestureMove,
+            onGestureLeave: onGestureLeave,
+            child: TiltBaseContainer(
+              border: border,
+              borderRadius: borderRadius,
+              clipBehavior: clipBehavior,
+              lightConfig: lightConfig,
+              shadowConfig: shadowConfig,
+              childLayout: childLayout ??
+                  const ChildLayout(
+                    outer: <Widget>[
+                      Positioned(
+                        child: TiltParallaxContainer(
+                          offset: Offset(10, 10),
+                          child: SizedBox(
+                            width: 10,
+                            height: 10,
+                            child: Text('outer'),
                           ),
                         ),
-                      ],
-                      inner: <Widget>[
-                        Positioned(
-                          child: TiltParallaxContainer(
-                            offset: Offset(10, 10),
-                            child: SizedBox(
-                              width: 10,
-                              height: 10,
-                              child: Text('inner'),
-                            ),
+                      ),
+                    ],
+                    inner: <Widget>[
+                      Positioned(
+                        child: TiltParallaxContainer(
+                          offset: Offset(10, 10),
+                          child: SizedBox(
+                            width: 10,
+                            height: 10,
+                            child: Text('inner'),
                           ),
                         ),
-                      ],
-                      behind: <Widget>[
-                        Positioned(
-                          child: TiltParallaxContainer(
-                            offset: Offset(10, 10),
-                            child: SizedBox(
-                              width: 10,
-                              height: 10,
-                              child: Text('behind'),
-                            ),
+                      ),
+                    ],
+                    behind: <Widget>[
+                      Positioned(
+                        child: TiltParallaxContainer(
+                          offset: Offset(10, 10),
+                          child: SizedBox(
+                            width: 10,
+                            height: 10,
+                            child: Text('behind'),
                           ),
                         ),
-                      ],
-                    ),
-                child: const SizedBox(
-                  width: 10,
-                  height: 10,
-                  child: Text('Tilt'),
-                ),
+                      ),
+                    ],
+                  ),
+              child: const SizedBox(
+                width: 10,
+                height: 10,
+                child: Text('Tilt'),
               ),
             ),
           ),

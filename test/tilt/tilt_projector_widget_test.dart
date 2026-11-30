@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
+
+import '../shared_widgets/test_wrapper.dart';
 import 'shared_widgets/tilt_widget.dart';
 
 void main() {
@@ -51,24 +53,22 @@ void main() {
       var childBuildCount = 0;
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Tilt.projector(
-              key: const Key('tilt_widget'),
-              fps: fps,
-              onGestureMove: (_, __) {
-                moveCount++;
+        TestWrapper(
+          child: Tilt.projector(
+            key: const Key('tilt_widget'),
+            fps: fps,
+            onGestureMove: (_, __) {
+              moveCount++;
+            },
+            child: Builder(
+              builder: (_) {
+                childBuildCount++;
+                return const SizedBox(
+                  width: 10,
+                  height: 10,
+                  child: Text('Tilt'),
+                );
               },
-              child: Builder(
-                builder: (_) {
-                  childBuildCount++;
-                  return const SizedBox(
-                    width: 10,
-                    height: 10,
-                    child: Text('Tilt'),
-                  );
-                },
-              ),
             ),
           ),
         ),
