@@ -33,13 +33,10 @@ void main() {
 
     test('centerPosition', () {
       expect(centerPosition(100, 100), const Offset(50.0, 50.0));
-      expect(radian(10), 0.17453292519943295);
-      expect(p2pDistance(Offset.zero, const Offset(1, 1)), 1.4142135623730951);
     });
 
     test('radian', () {
       expect(radian(10), 0.17453292519943295);
-      expect(p2pDistance(Offset.zero, const Offset(1, 1)), 1.4142135623730951);
     });
 
     test('p2pDistance', () {

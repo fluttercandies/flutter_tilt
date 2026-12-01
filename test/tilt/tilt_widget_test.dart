@@ -105,7 +105,7 @@ void main() {
       expect(tiltDataTest, null);
     });
 
-    testWidgets('fps', (WidgetTester tester) async {
+    testWidgets('fps and fps updates', (WidgetTester tester) async {
       const fpsList = <int>[120, 60, 30, 10];
 
       for (final fps in fpsList) {
@@ -138,25 +138,20 @@ void main() {
     testWidgets('tiltController', (WidgetTester tester) async {
       final tiltController1 = TiltController();
       final tiltController2 = TiltController();
-      final dataList = <TiltController>[
-        tiltController1,
-        tiltController2,
-      ];
+      await tester.pumpWidget(TiltWidget(tiltController: tiltController1));
+      await tester.pumpAndSettle();
+      expect(tiltController1.hasListener, true);
+      expect(tiltController2.hasListener, false);
 
-      for (final data in dataList) {
-        await tester.pumpWidget(
-          TiltWidget(tiltController: data),
-        );
+      await tester.pumpWidget(TiltWidget(tiltController: tiltController2));
+      await tester.pumpAndSettle();
+      expect(tiltController1.hasListener, false);
+      expect(tiltController2.hasListener, true);
 
-        await tester.pumpAndSettle();
-        expect(data.hasListener, true);
-      }
-
+      await tester.pumpWidget(const SizedBox());
+      expect(tiltController2.hasListener, false);
       await tiltController1.dispose();
       await tiltController2.dispose();
-
-      expect(tiltController1.hasListener, false);
-      expect(tiltController2.hasListener, false);
     });
 
     testWidgets('disable', (WidgetTester tester) async {
@@ -182,34 +177,6 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(count > 0, !data);
-      }
-    });
-
-    testWidgets('fps', (WidgetTester tester) async {
-      final fpsList = <int>[120, 60];
-
-      for (final fps in fpsList) {
-        var count = 0;
-
-        await tester.pumpWidget(
-          TiltWidget(
-            fps: fps,
-            onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-              count++;
-            },
-          ),
-        );
-
-        await tester.timedDrag(
-          tiltWidgetFinder,
-          const Offset(0.0, 5.0),
-          const Duration(milliseconds: 1000),
-          frequency: fpsList[0].toDouble(),
-        );
-        await tester.pumpAndSettle();
-
-        /// timedDrag 会多 1 次触发
-        expect(count, fps + 1);
       }
     });
 

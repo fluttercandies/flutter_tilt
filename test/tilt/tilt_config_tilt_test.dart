@@ -51,6 +51,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect);
+      expect(tiltDataTest!.areaProgress, const Offset(0.0, 1.0));
+      expect(tiltDataTest!.transform, Matrix4.identity());
     });
 
     testWidgets('initial', (WidgetTester tester) async {
@@ -100,6 +102,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.hover);
       expect(tiltDataTest, tiltDataInitialExpect, reason: '还原');
+      expect(tiltDataTest!.areaProgress, const Offset(1.0, 1.0));
+      expect(tiltDataTest!.position, Offset.zero);
 
       await tester.sendEventToBinding(testPointer.removePointer());
     });
@@ -127,6 +131,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect);
+      expect(tiltDataTest!.areaProgress, const Offset(1.0, 1.0));
+      expect(tiltDataTest!.angle, const Offset(20.0, -20.0));
     });
 
     testWidgets('direction all', (WidgetTester tester) async {
@@ -175,6 +181,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect2);
+      expect(tiltDataTest!.areaProgress, const Offset(-1.0, -1.0));
+      expect(tiltDataTest!.position, const Offset(10.0, 10.0));
     });
 
     testWidgets('direction part', (WidgetTester tester) async {
@@ -213,11 +221,18 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect2);
+      expect(tiltDataTest!.areaProgress, Offset.zero);
+      expect(tiltDataTest!.position, const Offset(5.0, 5.0));
+      expect(tiltDataTest!.angle, Offset.zero);
     });
 
     testWidgets('enableRevert false', (WidgetTester tester) async {
       TiltDataModel? tiltDataTest;
       GesturesType? gesturesTypeTest;
+      TiltDataModel? leaveTiltData;
+      GesturesType? leaveGesturesType;
+      var moveCount = 0;
+      var leaveCount = 0;
       const tiltConfigTest = TiltConfig(enableRevert: false);
       final tiltDataExpect = tiltDataTestCalculate(
         areaProgress: const Offset(1.0, 1.0),
@@ -228,12 +243,14 @@ void main() {
         TiltWidget(
           tiltConfig: tiltConfigTest,
           onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
+            moveCount++;
             tiltDataTest = tiltData;
             gesturesTypeTest = gesturesType;
           },
           onGestureLeave: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
+            leaveCount++;
+            leaveTiltData = tiltData;
+            leaveGesturesType = gesturesType;
           },
         ),
       );
@@ -249,6 +266,10 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.hover);
       expect(tiltDataTest, tiltDataExpect, reason: '倾斜');
+      expect(tiltDataTest!.areaProgress, const Offset(1.0, 1.0));
+      expect(moveCount, greaterThan(0));
+      expect(leaveCount, 0);
+      final moveCountBeforeLeave = moveCount;
 
       /// 不还原
       await tester.sendEventToBinding(
@@ -256,8 +277,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(childFinder, findsOneWidget);
+      expect(leaveCount, 1);
+      expect(moveCount, moveCountBeforeLeave);
+      expect(tiltDataTest, tiltDataExpect);
       expect(gesturesTypeTest, GesturesType.hover);
-      expect(tiltDataTest, tiltDataExpect, reason: '不还原');
+      expect(leaveGesturesType, GesturesType.hover);
+      expect(leaveTiltData, tiltDataExpect, reason: '不还原');
+      expect(leaveTiltData!.areaProgress, const Offset(1.0, 1.0));
+      expect(leaveTiltData!.position, Offset.zero);
 
       await tester.sendEventToBinding(testPointer.removePointer());
     });
@@ -285,6 +312,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect);
+      expect(tiltDataTest!.areaProgress, const Offset(1.0, 1.0));
+      expect(tiltDataTest!.angle, const Offset(-10.0, 10.0));
     });
 
     testWidgets('enableOutsideAreaMove false', (WidgetTester tester) async {
@@ -334,8 +363,10 @@ void main() {
       await tester.fling(tiltWidgetFinder, const Offset(-6.0, -6.0), 0.1);
       expect(childFinder, findsOneWidget);
       expect(leaveGesturesTypeTest, GesturesType.touch);
-      expect(leaveCountTest == 1, true);
+      expect(leaveCountTest, 1);
       expect(leaveTiltDataTest, tiltDataExpect2);
+      expect(leaveTiltDataTest!.areaProgress, Offset.zero);
+      expect(leaveTiltDataTest!.position, const Offset(5.0, 5.0));
     });
 
     testWidgets('enableGestureTouch false', (WidgetTester tester) async {
@@ -372,6 +403,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.hover);
       expect(tiltDataTest, tiltDataExpect);
+      expect(tiltDataTest!.areaProgress.dx, closeTo(-0.8, 1e-9));
+      expect(tiltDataTest!.areaProgress.dy, closeTo(-0.8, 1e-9));
 
       await tester.sendEventToBinding(testPointer.removePointer());
     });
@@ -462,6 +495,8 @@ void main() {
       expect(childFinder, findsOneWidget);
       expect(gesturesTypeTest, GesturesType.touch);
       expect(tiltDataTest, tiltDataExpect);
+      expect(tiltDataTest!.areaProgress, const Offset(-1.0, -1.0));
+      expect(tiltDataTest!.position, const Offset(10.0, 10.0));
 
       await tester.sendEventToBinding(testPointer.removePointer());
     });

@@ -53,8 +53,17 @@ void main() {
         enableReverse: true,
       );
       expect(lightConfig, lightConfig.copyWith());
+      expect(identical(lightConfigCopyWith, lightConfigExpect), isFalse);
       expect(lightConfigCopyWith, lightConfigExpect);
       expect(lightConfigCopyWith.hashCode, lightConfigExpect.hashCode);
+      expect(
+        lightConfigCopyWith,
+        isNot(lightConfigExpect.copyWith(spreadFactor: 2.0)),
+      );
+      expect(
+        lightConfigCopyWith,
+        isNot(lightConfigExpect.copyWith(disable: false)),
+      );
     });
 
     test('copyWith - enableReverse can be explicitly set to null', () {
@@ -119,8 +128,17 @@ void main() {
         enableReverse: true,
       );
       expect(lightConfig, lightConfig.copyWith());
+      expect(identical(lightConfigCopyWith, lightConfigExpect), isFalse);
       expect(lightConfigCopyWith, lightConfigExpect);
       expect(lightConfigCopyWith.hashCode, lightConfigExpect.hashCode);
+      expect(
+        lightConfigCopyWith,
+        isNot(lightConfigExpect.copyWith(projectorScale: 2.0)),
+      );
+      expect(
+        lightConfigCopyWith,
+        isNot(lightConfigExpect.copyWith(disable: false)),
+      );
     });
 
     test('copyWith - enableReverse can be explicitly set to null', () {

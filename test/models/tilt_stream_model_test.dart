@@ -9,12 +9,33 @@ void main() {
         position: Offset(5, 5),
         gesturesType: GesturesType.controller,
       );
-      const tiltStreamModel2 = TiltStreamModel(
-        position: Offset(5, 5),
+      // A runtime position ensures this is not canonicalized with the first.
+      final position =
+          Offset(tiltStreamModel.position.dx, tiltStreamModel.position.dy);
+      final tiltStreamModel2 = TiltStreamModel(
+        position: position,
         gesturesType: GesturesType.controller,
       );
+      expect(identical(tiltStreamModel, tiltStreamModel2), isFalse);
       expect(tiltStreamModel, tiltStreamModel2);
       expect(tiltStreamModel.hashCode, tiltStreamModel2.hashCode);
+      expect(
+        tiltStreamModel,
+        isNot(const TiltStreamModel(position: Offset(6, 5))),
+      );
+      expect(
+        tiltStreamModel,
+        isNot(
+          const TiltStreamModel(
+            position: Offset(5, 5),
+            gesturesType: GesturesType.touch,
+          ),
+        ),
+      );
+      expect(
+        tiltStreamModel,
+        isNot(const TiltStreamModel(position: Offset(5, 5), isActive: false)),
+      );
     });
   });
 }

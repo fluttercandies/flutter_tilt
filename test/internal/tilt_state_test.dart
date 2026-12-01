@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/src/config/tilt_config.dart';
 import 'package:flutter_tilt/src/enums.dart';
 import 'package:flutter_tilt/src/internal/tilt_state.dart';
-import 'package:flutter_tilt/src/utils/utils.dart';
 
 void main() {
   group('TiltState ::', () {
@@ -33,20 +32,16 @@ void main() {
         isActive: true,
         currentGesturesType: GesturesType.touch,
       );
-      const tiltState2 = TiltState(
-        isInit: true,
-        tiltConfig: TiltConfig(
-          angle: 10.0,
-          enableReverse: false,
-        ),
-        width: 1,
-        height: 1,
-        areaProgress: Offset.zero,
-        isActive: true,
-        currentGesturesType: GesturesType.touch,
-      );
+      final tiltState2 = tiltState1.copyWith();
+      expect(identical(tiltState1, tiltState2), isFalse);
       expect(tiltState1, tiltState2);
       expect(tiltState1.hashCode, tiltState2.hashCode);
+      expect(tiltState1, isNot(tiltState1.copyWith(width: 2)));
+      expect(tiltState1, isNot(tiltState1.copyWith(isActive: false)));
+      expect(
+        tiltState1,
+        isNot(tiltState1.copyWith(tiltConfig: const TiltConfig(angle: 11))),
+      );
     });
 
     test('tiltTransform', () {
@@ -223,11 +218,7 @@ void main() {
           currentPosition: const Offset(20, 30),
           initialAreaProgress: const Offset(0.25, -0.25),
         ),
-        Utils.progressPosition(
-          tiltState.width,
-          tiltState.height,
-          const Offset(0.25, -0.25),
-        ),
+        const Offset(37.5, 62.5),
       );
 
       const nonRevertingTiltData = TiltState(

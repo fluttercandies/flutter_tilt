@@ -132,7 +132,7 @@ class TiltProjectorWidget extends StatelessWidget {
     this.borderRadius,
     this.clipBehavior = Clip.antiAlias,
     this.tiltConfig = const TiltConfig(),
-    this.lightConfig = const LightProjectorConfig(disable: false),
+    this.lightConfig = const LightProjectorConfig(),
     this.shadowConfig = const ShadowProjectorConfig(),
     this.onGestureMove,
     this.onGestureLeave,

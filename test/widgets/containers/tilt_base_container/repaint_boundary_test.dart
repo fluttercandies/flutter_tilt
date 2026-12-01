@@ -8,7 +8,7 @@ import '../../shared_widgets/paint_counter.dart';
 void main() {
   group('TiltBaseContainer :: RepaintBoundary ::', () {
     testWidgets(
-      'does NOT repaint the parent subtree while the tilt animates',
+      'does not repaint the parent subtree while the tilt animates',
       (WidgetTester tester) async {
         var outerPaintCount = 0;
         var innerPaintCount = 0;
@@ -43,6 +43,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
+        final outerPaintCountBeforeAnimation = outerPaintCount;
+        final innerPaintCountBeforeAnimation = innerPaintCount;
+        expect(outerPaintCountBeforeAnimation, greaterThan(0));
+        expect(innerPaintCountBeforeAnimation, greaterThan(0));
 
         /// 触发倾斜动画
         tiltController.move(
@@ -50,17 +54,31 @@ void main() {
           gesturesType: GesturesType.controller,
         );
 
+        await tester.pump();
+        await tester.pump();
+        expect(outerPaintCount, outerPaintCountBeforeAnimation);
+
         /// 继续推进动画的若干帧（累计时长仍短于 controllerMoveDuration，确保动画进行中）
         const frameCount = 6;
+
+        /// 记录上一帧的内部绘制次数，逐帧确认动画确实触发了内部重绘
+        var previousInnerPaintCount = innerPaintCount;
         for (var i = 0; i < frameCount; i++) {
           await tester.pump(const Duration(milliseconds: 16));
+
+          /// 倾斜动画更新时，RepaintBoundary 内部的子树应随每一帧重绘
+          expect(
+            innerPaintCount,
+            greaterThan(previousInnerPaintCount),
+            reason: 'inner subtree must repaint on animation frame $i',
+          );
+
+          /// 边界外的父级子树不应因内部动画而重绘
+          expect(outerPaintCount, outerPaintCountBeforeAnimation);
+
+          /// 将本帧绘制次数作为下一帧的比较基准
+          previousInnerPaintCount = innerPaintCount;
         }
-
-        /// 初次渲染时会调用一次 paint，之后动画过程中每帧至少调用一次
-        expect(innerPaintCount, 1 + frameCount);
-
-        /// 初次渲染时会调用一次 paint，之后动画过程中不应再增加
-        expect(outerPaintCount, 1);
 
         await tiltController.dispose();
       },
