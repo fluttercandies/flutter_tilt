@@ -57,18 +57,10 @@ void main() {
       final outerLocation = tester.getCenter(outerFinder);
       final innerLocation = tester.getCenter(innerFinder);
       final behindLocation = tester.getCenter(behindFinder);
-      expect(
-        outerLocation,
-        const Offset(24.061335345163766, 14.999999999999998),
-      );
-      expect(
-        innerLocation,
-        const Offset(24.061335345163766, 14.999999999999998),
-      );
-      expect(
-        behindLocation,
-        const Offset(24.061335345163766, 14.999999999999998),
-      );
+      for (final location in [outerLocation, innerLocation, behindLocation]) {
+        expect(location.dx, closeTo(24.061335345163766, 1e-6));
+        expect(location.dy, closeTo(15.0, 1e-6));
+      }
     });
 
     testWidgets('child rebuild count', (WidgetTester tester) async {

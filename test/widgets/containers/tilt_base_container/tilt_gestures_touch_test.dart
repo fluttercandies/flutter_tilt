@@ -1,306 +1,48 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tilt/flutter_tilt.dart';
-import 'package:flutter_tilt/src/internal/tilt_state.dart';
+
 import '../../shared_widgets/tilt_base_container_widget.dart';
+import '../test_utils/tilt_gestures_touch_test_utils.dart';
 
 void main() {
   group('TiltBaseContainer :: tilt gestures touch ::', () {
-    const tiltConfig = TiltConfig();
-    TiltState tiltDataTestCalculate(Offset areaProgress) => TiltState(
-          isInit: true,
-          width: 10,
-          height: 10,
-          areaProgress: areaProgress,
-          tiltConfig: tiltConfig,
-          isActive: true,
-          currentGesturesType: GesturesType.touch,
-        );
-
-    final tiltScaffoldFinder = find.byKey(const Key('tilt_scaffold'));
-    final tiltWidgetFinder = find.byKey(const Key('tilt_widget'));
     final childFinder = find.text('Tilt');
-    final testPointer = TestPointer();
+    final tiltWidgetFinder = find.byKey(const Key('tilt_widget'));
+    final tiltScaffoldFinder = find.byKey(const Key('tilt_scaffold'));
 
-    testWidgets('gestures move leave', (WidgetTester tester) async {
-      TiltDataModel? moveTiltDataTest;
-      TiltDataModel? leaveTiltDataTest;
-      GesturesType? moveGesturesTypeTest;
-      GesturesType? leaveGesturesTypeTest;
-      final leaveTiltDataTestExpect =
-          tiltDataTestCalculate(Offset.zero).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            moveTiltDataTest = tiltData;
-            moveGesturesTypeTest = gesturesType;
-          },
-          onGestureLeave: (TiltDataModel tiltData, GesturesType gesturesType) {
-            leaveTiltDataTest = tiltData;
-            leaveGesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜 touch move
-      await tester.fling(tiltWidgetFinder, const Offset(0.0, 5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(moveGesturesTypeTest, GesturesType.touch);
-      expect(moveTiltDataTest != null, true);
-
-      /// 倾斜 touch leave
-      await tester.fling(tiltScaffoldFinder, const Offset(0.0, -1.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(leaveGesturesTypeTest, GesturesType.touch);
-      expect(leaveTiltDataTest, leaveTiltDataTestExpect);
-    });
-    testWidgets('onPointerCancel', (WidgetTester tester) async {
-      await tester.pumpWidget(const TiltBaseContainerWidget());
-
-      final location = tester.getCenter(tiltWidgetFinder);
-      await tester.sendEventToBinding(testPointer.down(location));
-      await tester.sendEventToBinding(testPointer.cancel());
-      await tester.pumpAndSettle(const TiltConfig().leaveDuration);
-      expect(childFinder, findsOneWidget);
-
-      await tester.sendEventToBinding(testPointer.removePointer());
-    });
-    testWidgets('move top', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(0.0, 1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(0.0, -5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(0.0, -6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move bottom', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(0.0, -1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(0.0, 5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(0.0, 6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move left', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(1.0, 0.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-5.0, 0.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-6.0, 0.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move right', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(-1.0, 0.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(5.0, 0.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(6.0, 0.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move top left', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(1.0, 1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-5.0, -5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-6.0, -6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move top right', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(-1.0, 1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(5.0, -5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(6.0, -6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move bottom left', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(1.0, -1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-5.0, 5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(-6.0, 6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
-    testWidgets('move bottom right', (WidgetTester tester) async {
-      TiltDataModel? tiltDataTest;
-      GesturesType? gesturesTypeTest;
-      final tiltDataExpect =
-          tiltDataTestCalculate(const Offset(-1.0, -1.0)).toModel();
-
-      /// 回调赋值
-      await tester.pumpWidget(
-        TiltBaseContainerWidget(
-          onGestureMove: (TiltDataModel tiltData, GesturesType gesturesType) {
-            tiltDataTest = tiltData;
-            gesturesTypeTest = gesturesType;
-          },
-        ),
-      );
-
-      /// 倾斜-不超范围
-      await tester.fling(tiltWidgetFinder, const Offset(5.0, 5.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-不超范围');
-
-      /// 倾斜-超范围
-      await tester.fling(tiltWidgetFinder, const Offset(6.0, 6.0), 0.1);
-      expect(childFinder, findsOneWidget);
-      expect(gesturesTypeTest, GesturesType.touch);
-      expect(tiltDataTest, tiltDataExpect, reason: '倾斜-超范围');
-    });
+    /// Touch 手势通用测试
+    runTiltContainerTouchTests(
+      buildWidget: ({onGestureMove, onGestureLeave}) => TiltBaseContainerWidget(
+        onGestureMove: onGestureMove,
+        onGestureLeave: onGestureLeave,
+      ),
+      childFinder: childFinder,
+      childCount: 1,
+    );
 
     testWidgets('ShadowConfig.disable = true', (WidgetTester tester) async {
       TiltDataModel? moveTiltDataTest;
       TiltDataModel? leaveTiltDataTest;
       GesturesType? moveGesturesTypeTest;
       GesturesType? leaveGesturesTypeTest;
-      final leaveTiltDataTestExpect =
-          tiltDataTestCalculate(Offset.zero).toModel();
+      final leaveTiltDataTestExpect = tiltDataTestCalculate(
+        Offset.zero,
+        GesturesType.touch,
+      ).toModel();
 
-      /// 回调赋值
+      BoxDecoration shadowDecoration() {
+        final shadow = find.byType(TiltShadowBase);
+        final container = tester.widget<Container>(
+          find.descendant(of: shadow, matching: find.byType(Container)).first,
+        );
+        return container.decoration! as BoxDecoration;
+      }
+
+      await tester.pumpWidget(const TiltBaseContainerWidget());
+      await tester.pumpAndSettle();
+      expect(shadowDecoration().boxShadow, isNotEmpty);
+
       await tester.pumpWidget(
         TiltBaseContainerWidget(
           shadowConfig: const ShadowBaseConfig(disable: true),
@@ -314,12 +56,15 @@ void main() {
           },
         ),
       );
+      await tester.pumpAndSettle();
+      expect(shadowDecoration().boxShadow, isNull);
 
       /// 倾斜 touch move
       await tester.fling(tiltWidgetFinder, const Offset(0.0, 5.0), 0.1);
       expect(childFinder, findsNWidgets(1));
       expect(moveGesturesTypeTest, GesturesType.touch);
       expect(moveTiltDataTest != null, true);
+      expect(shadowDecoration().boxShadow, isNull);
 
       /// 倾斜 touch leave
       await tester.fling(tiltScaffoldFinder, const Offset(0.0, -1.0), 0.1);

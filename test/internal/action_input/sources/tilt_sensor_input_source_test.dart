@@ -171,10 +171,22 @@ void main() {
 
               inputSource.init(context);
               expect(inputSource.sensorsInitialized, isTrue);
-              expect(inputSource.gyroscopeSubscription, isNotNull);
-              expect(inputSource.accelerometerSubscription, isNotNull);
+              final gyroscopeSubscription = inputSource.gyroscopeSubscription;
+              final accelerometerSubscription =
+                  inputSource.accelerometerSubscription;
+              expect(gyroscopeSubscription, isNotNull);
+              expect(accelerometerSubscription, isNotNull);
 
               inputSource.init(context);
+              expect(inputSource.sensorsInitialized, isTrue);
+              expect(
+                inputSource.gyroscopeSubscription,
+                same(gyroscopeSubscription),
+              );
+              expect(
+                inputSource.accelerometerSubscription,
+                same(accelerometerSubscription),
+              );
               inputSource.dispose();
               expect(inputSource.sensorsInitialized, isFalse);
               return const SizedBox();

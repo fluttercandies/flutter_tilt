@@ -13,6 +13,27 @@ void main() {
       await tester.pumpWidget(const TiltProjectorWidget());
       await tester.pumpAndSettle();
       expect(childFinder, findsNWidgets(2));
+      expect(find.byType(TiltLight), findsNothing);
+    });
+
+    testWidgets('enabled projector light', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        const TiltProjectorWidget(
+          lightConfig: LightProjectorConfig(disable: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(childFinder, findsNWidgets(2));
+      final lightFinder = find.byType(TiltLight);
+      expect(lightFinder, findsOneWidget);
+      expect(tester.widget<TiltLight>(lightFinder).lightConfig.disable, false);
+      final lightDecoration = tester.widget<DecoratedBox>(
+        find.descendant(of: lightFinder, matching: find.byType(DecoratedBox)),
+      );
+      expect(
+        (lightDecoration.decoration as BoxDecoration).gradient,
+        isA<RadialGradient>(),
+      );
     });
 
     testWidgets('ChildLayout UI layer order', (WidgetTester tester) async {

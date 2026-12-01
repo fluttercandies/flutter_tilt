@@ -61,6 +61,7 @@ void main() {
         controllerLeaveDuration: Duration.zero,
       );
       expect(tiltConfig, tiltConfig.copyWith());
+      expect(identical(tiltConfigCopyWith, tiltConfigExpect), isFalse);
       expect(tiltConfigCopyWith, tiltConfigExpect);
       expect(tiltConfigCopyWith.hashCode, tiltConfigExpect.hashCode);
     });
@@ -87,22 +88,49 @@ void main() {
     });
 
     test('== and hashCode - equal direction lists are considered equal', () {
-      const a = TiltConfig(
-        direction: [TiltDirection.top, TiltDirection.left],
-      );
-      const b = TiltConfig(
-        direction: [TiltDirection.top, TiltDirection.left],
-      );
+      final firstDirections = List<TiltDirection>.of([
+        TiltDirection.top,
+        TiltDirection.left,
+      ]);
+      final secondDirections = List<TiltDirection>.of(firstDirections);
+      final a = TiltConfig(direction: firstDirections);
+      final b = TiltConfig(direction: secondDirections);
 
+      expect(identical(a, b), isFalse);
+      expect(identical(a.direction, b.direction), isFalse);
       expect(a, b);
       expect(a.hashCode, b.hashCode);
     });
 
-    test('== and hashCode - different direction lists are considered unequal',
-        () {
-      const a = TiltConfig(direction: [TiltDirection.top]);
-      const b = TiltConfig(direction: [TiltDirection.bottom]);
-      expect(a, isNot(b));
+    test('different direction lists and other fields are unequal', () {
+      const a = TiltConfig(direction: [TiltDirection.top, TiltDirection.left]);
+      expect(
+        a,
+        isNot(
+          const TiltConfig(
+            direction: [TiltDirection.bottom, TiltDirection.left],
+          ),
+        ),
+      );
+      expect(
+        a,
+        isNot(
+          const TiltConfig(
+            direction: [TiltDirection.left, TiltDirection.top],
+          ),
+        ),
+      );
+      expect(a, isNot(const TiltConfig(direction: [TiltDirection.top])));
+      expect(a, isNot(const TiltConfig()));
+      expect(
+        a,
+        isNot(
+          const TiltConfig(
+            direction: [TiltDirection.top, TiltDirection.left],
+            angle: 1,
+          ),
+        ),
+      );
     });
   });
 
@@ -121,15 +149,17 @@ void main() {
 
   group('TiltDirection ::', () {
     test('value', () {
-      final tiltDirection = -const TiltDirection(1.0, 1.0);
+      final tiltDirection = -const TiltDirection(1.0, 0.5);
       expect(tiltDirection.dx, -1.0);
-      expect(tiltDirection.dy, -1.0);
-      expect(tiltDirection, const TiltDirection(-1.0, -1.0));
-      expect(tiltDirection.hashCode, const TiltDirection(-1.0, -1.0).hashCode);
+      expect(tiltDirection.dy, -0.5);
       expect(
-        tiltDirection.toString(),
-        'TiltDirection(${tiltDirection.dx}, ${tiltDirection.dy})',
+        identical(tiltDirection, const TiltDirection(-1.0, -0.5)),
+        isFalse,
       );
+      expect(tiltDirection, const TiltDirection(-1.0, -0.5));
+      expect(tiltDirection.hashCode, const TiltDirection(-1.0, -0.5).hashCode);
+      expect(tiltDirection, isNot(const TiltDirection(-1.0, 0.5)));
+      expect(tiltDirection.toString(), 'TiltDirection(-1.0, -0.5)');
     });
     test('validator', () {
       final tiltDirection = TiltDirection.validator(

@@ -72,6 +72,7 @@ void main() {
         enableReverse: true,
       );
       expect(shadowConfig, shadowConfig.copyWith());
+      expect(identical(shadowConfigCopyWith, shadowConfigExpect), isFalse);
       expect(shadowConfigCopyWith, shadowConfigExpect);
       expect(shadowConfigCopyWith.hashCode, shadowConfigExpect.hashCode);
     });
@@ -90,10 +91,12 @@ void main() {
 
     test('hashCode', () {
       const shadowConfig = ShadowBaseConfig();
-      const shadowConfig2 = ShadowBaseConfig();
-      expect(shadowConfig == shadowConfig2, true);
+      final shadowConfig2 = shadowConfig.copyWith();
+      expect(identical(shadowConfig, shadowConfig2), isFalse);
       expect(shadowConfig, shadowConfig2);
       expect(shadowConfig.hashCode, shadowConfig2.hashCode);
+      expect(shadowConfig, isNot(shadowConfig.copyWith(spreadFactor: 1.0)));
+      expect(shadowConfig, isNot(shadowConfig.copyWith(disable: true)));
     });
   });
 
@@ -146,6 +149,7 @@ void main() {
         enableReverse: true,
       );
       expect(shadowConfig, shadowConfig.copyWith());
+      expect(identical(shadowConfigCopyWith, shadowConfigExpect), isFalse);
       expect(shadowConfigCopyWith, shadowConfigExpect);
       expect(shadowConfigCopyWith.hashCode, shadowConfigExpect.hashCode);
     });
@@ -165,10 +169,15 @@ void main() {
 
     test('hashCode', () {
       const shadowConfig = ShadowProjectorConfig();
-      const shadowConfig2 = ShadowProjectorConfig();
-      expect(shadowConfig == shadowConfig2, true);
+      final shadowConfig2 = shadowConfig.copyWith();
+      expect(identical(shadowConfig, shadowConfig2), isFalse);
       expect(shadowConfig, shadowConfig2);
       expect(shadowConfig.hashCode, shadowConfig2.hashCode);
+      expect(
+        shadowConfig,
+        isNot(shadowConfig.copyWith(projectorScaleFrom: 2.0)),
+      );
+      expect(shadowConfig, isNot(shadowConfig.copyWith(disable: true)));
     });
   });
 }

@@ -48,7 +48,8 @@ void main() {
       expect(result.position, const Offset(1, 1));
     });
 
-    test('allows sensors again after gesture leave conflict window', () async {
+    testWidgets('allows sensors again after gesture leave conflict window',
+        (WidgetTester tester) async {
       resolver.resolve(
         const TiltStreamModel(
           position: Offset(3, 3),
@@ -79,8 +80,19 @@ void main() {
       expect(blocked.gesturesType, GesturesType.touch);
       expect(blocked.isActive, isFalse);
 
-      /// Wait for the leave duration to pass before trying again
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      /// Advance to just before the leave duration expires
+      await tester.pump(const Duration(milliseconds: 9));
+      final beforeExpiry = resolver.resolve(
+        const TiltStreamModel(
+          position: Offset(5, 6),
+          gesturesType: GesturesType.sensors,
+        ),
+        deviceOrientation: DeviceOrientation.portraitUp,
+      );
+      expect(beforeExpiry.gesturesType, GesturesType.touch);
+      expect(beforeExpiry.isActive, isFalse);
+
+      await tester.pump(const Duration(milliseconds: 1));
 
       /// Now sensors should be accepted again
       final accepted = resolver.resolve(
@@ -95,7 +107,8 @@ void main() {
       expect(accepted.position, const Offset(5, 6));
     });
 
-    test('restarts conflict timer when a new leave happens', () async {
+    testWidgets('restarts conflict timer when a new leave happens',
+        (WidgetTester tester) async {
       resolver.resolve(
         const TiltStreamModel(
           position: Offset(3, 3),
@@ -114,7 +127,7 @@ void main() {
         deviceOrientation: DeviceOrientation.portraitUp,
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 6));
+      await tester.pump(const Duration(milliseconds: 6));
 
       resolver.resolve(
         const TiltStreamModel(
@@ -134,7 +147,7 @@ void main() {
         deviceOrientation: DeviceOrientation.portraitUp,
       );
 
-      await Future<void>.delayed(const Duration(milliseconds: 6));
+      await tester.pump(const Duration(milliseconds: 6));
 
       final stillBlocked = resolver.resolve(
         const TiltStreamModel(
@@ -147,7 +160,18 @@ void main() {
       expect(stillBlocked.gesturesType, GesturesType.controller);
       expect(stillBlocked.isActive, isFalse);
 
-      await Future<void>.delayed(const Duration(milliseconds: 12));
+      await tester.pump(const Duration(milliseconds: 8));
+      final beforeExpiry = resolver.resolve(
+        const TiltStreamModel(
+          position: Offset(5, 6),
+          gesturesType: GesturesType.sensors,
+        ),
+        deviceOrientation: DeviceOrientation.portraitUp,
+      );
+      expect(beforeExpiry.gesturesType, GesturesType.controller);
+      expect(beforeExpiry.isActive, isFalse);
+
+      await tester.pump(const Duration(milliseconds: 1));
 
       final accepted = resolver.resolve(
         const TiltStreamModel(
