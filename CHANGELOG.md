@@ -3,6 +3,14 @@
 > [!IMPORTANT]  
 > See the [Migration Guides](https://amoshuke.github.io/flutter_tilt_book/en/v4/docs/migration-guides/) for the details of breaking changes between versions.
 
+## 4.1.1 (2026-12-29)
+
+**Improvements**
+
+- Bump Flutter to 3.50.x in the example.
+- Replace Material widgets with basic widgets in tests. ([#84](https://github.com/fluttercandies/flutter_tilt/pull/84))
+- Strengthen config equality assertions and deduplicate gesture tests. ([#85](https://github.com/fluttercandies/flutter_tilt/pull/85))
+
 ## 4.1.0 (2026-07-29)
 
 **New features**
